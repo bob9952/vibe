@@ -35,6 +35,7 @@ const Page = async () => {
   );
 
   console.log("SERVER COMPONENT");
+  // added comment for coderabbit to check if it's working 
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
