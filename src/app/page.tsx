@@ -9,8 +9,7 @@ const Page = () => {
   const invoke = useMutation(trpc.invoke.mutationOptions({}))
 
   return (
-    <div className="p-4 max-wx-7xl mx-auto">
-        <Button onClick={() => invoke.mutate( { text : "nidzo.subotic@gmail.com"})}>
+    <div className="p-4 max-w-7xl mx-auto">        <Button onClick={() => invoke.mutate( { text : "nidzo.subotic@gmail.com"})}>
         Invoke Background Job
         </Button>
     </div>
