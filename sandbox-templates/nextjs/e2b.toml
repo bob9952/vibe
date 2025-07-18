@@ -1,0 +1,17 @@
+# This is a config for E2B sandbox template.
+# You can use template ID (kr5v206ckx4q4gova5xj) or template name (vibe-nextjs-nsubotic-1) to create a sandbox:
+
+# Python SDK
+# from e2b import Sandbox, AsyncSandbox
+# sandbox = Sandbox("vibe-nextjs-nsubotic-1") # Sync sandbox
+# sandbox = await AsyncSandbox.create("vibe-nextjs-nsubotic-1") # Async sandbox
+
+# JS SDK
+# import { Sandbox } from 'e2b'
+# const sandbox = await Sandbox.create('vibe-nextjs-nsubotic-1')
+
+team_id = "640b796d-2602-4e5b-b441-726f1adfaea4"
+start_cmd = "/compile_page.sh"
+dockerfile = "e2b.Dockerfile"
+template_name = "vibe-nextjs-nsubotic-1"
+template_id = "kr5v206ckx4q4gova5xj"
