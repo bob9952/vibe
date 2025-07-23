@@ -7,22 +7,29 @@ import {
   createTool,
   AnyZodType,
   createNetwork,
+  type Tool,
 } from "@inngest/agent-kit";
 
 import { inngest } from "./client";
 import { getSandbox, lastAssistantTextMessageContent } from "./utils";
 import { PROMPT } from "@/promt";
+import { prisma } from "@/lib/db";
 
-export const helloWorld = inngest.createFunction(
-  { id: "hello-world" },
-  { event: "test/hello.world" },
+interface AgentState {
+  summary: string,
+  files: {[path: string]: string}
+}
+
+export const codeAgentFunction = inngest.createFunction(
+  { id: "code-agent" },
+  { event: "code-agent/run" },
   async ({ event, step }) => {
     const sandboxId = await step.run("get-sandbox-id", async () => {
       const sandbox = await Sandbox.create("vibe-nextjs-nsubotic-1");
       return sandbox.sandboxId;
     });
     // Create a new agent with a system prompt (you can add optional tools, too)
-    const codeAgent = createAgent({
+    const codeAgent = createAgent<AgentState>({
       name: "code-agent",
       description: "An expert coding agent",
       system: PROMPT,
@@ -72,7 +79,7 @@ export const helloWorld = inngest.createFunction(
               })
             ),
           }) as unknown as AnyZodType, // apsolutno nisam siguran da li je ovo ispravno
-          handler: async ({ files }, { step, network }) => {
+          handler: async ({ files }, { step, network } : Tool.Options<AgentState>) => {
             /**
              * {
              *  "/app.tsx": "<p>App tsx</p>"
@@ -140,7 +147,7 @@ export const helloWorld = inngest.createFunction(
     });
 
     // let's create network
-    const network = createNetwork({
+    const network = createNetwork<AgentState>({
       name: "coding-agent-network",
       agents: [codeAgent],
       maxIter: 15,
@@ -150,7 +157,7 @@ export const helloWorld = inngest.createFunction(
         if (summary) {
           return;
         }
-
+ 
         return codeAgent;
       },
     });
@@ -160,12 +167,44 @@ export const helloWorld = inngest.createFunction(
     // );
     const result = await network.run(event.data.value);
 
+    // something maybe went wrong
+    const isError = 
+      !result.state.data.summary || 
+      Object.keys(result.state.data.files || {}).length === 0;  
+
     // create sandbox url when we grab sandboxid
     const sandboxUrl = await step.run("get-sandbox-url", async () => {
       const sandbox = await getSandbox(sandboxId);
       const host = sandbox.getHost(3000);
       return `https://${host}`;
     });
+
+    await step.run("save-result", async () => {
+      if(isError){
+        return await prisma.message.create({
+          data: {
+            content: "Something went wrong. Please try again.",
+            role: "ASSITANT",
+            type: "ERROR"
+          }
+        });
+      }else{
+        return await prisma.message.create( {
+          data: {
+            content: result.state.data.summary,
+            role: "ASSITANT",
+            type: "RESULT",
+            fragment: {
+              create: {
+                sandboxUrl: sandboxUrl,
+                title: "Fragment",
+                files: result.state.data.files
+              } 
+            }
+          }
+        })
+      }
+    })
 
     return { url: sandboxUrl, 
         title: "Fragment",
