@@ -40,7 +40,7 @@ export const MessageForm = ({ projectId }: Props) => {
     const createMessage = useMutation(trpc.messages.create.mutationOptions({
         onSuccess: async()  => {
             form.reset();
-            await queryClient.invalidateQueries(trpc.messages.getMany.queryOptions({
+            void queryClient.invalidateQueries(trpc.messages.getMany.queryOptions({
                 projectId: projectId,
                 
             }));
