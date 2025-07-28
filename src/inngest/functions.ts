@@ -185,7 +185,7 @@ export const codeAgentFunction = inngest.createFunction(
           data: {
             projectId: event.data.projectId,
             content: "Something went wrong. Please try again.",
-            role: "ASSITANT",
+            role: "ASSISTANT",
             type: "ERROR"
           }
         });
@@ -194,7 +194,7 @@ export const codeAgentFunction = inngest.createFunction(
           data: {
             projectId: event.data.projectId,
             content: result.state.data.summary,
-            role: "ASSITANT",
+            role: "ASSISTANT",
             type: "RESULT",
             fragment: {
               create: {
